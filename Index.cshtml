@@ -1,0 +1,77 @@
+﻿@model PagedList.IPagedList<UniversityManagement.Models.Student>
+@using PagedList.Mvc;
+
+@{
+    ViewBag.Title = "Students";
+}
+
+<h2>Students</h2>
+
+<p>
+    @Html.ActionLink("Create New", "Create")
+</p>
+
+@using (Html.BeginForm("Index", "Students", FormMethod.Get))
+{
+    <p>
+        Search by Name: @Html.TextBox("searchString", ViewBag.CurrentFilter as string)
+        Campus: @Html.DropDownList("campusFilter", "All Campuses")
+        <input type="submit" value="Search" />
+    </p>
+}
+
+<table class="table">
+    <tr>
+        <th>
+            @Html.ActionLink("Name", "Index", new { sortOrder = ViewBag.NameSortParam, searchString = ViewBag.CurrentFilter, campusFilter = ViewBag.CurrentCampusFilter })
+        </th>
+        <th>
+            @Html.ActionLink("Address", "Index", new { sortOrder = ViewBag.AddressSortParam, searchString = ViewBag.CurrentFilter, campusFilter = ViewBag.CurrentCampusFilter })
+        </th>
+        <th>
+            @Html.ActionLink("Campus", "Index", new { sortOrder = ViewBag.CampusSortParam, searchString = ViewBag.CurrentFilter, campusFilter = ViewBag.CurrentCampusFilter })
+        </th>
+        <th>Actions</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Name)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Address)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Campus.Name)
+            </td>
+            <td>
+                @Html.ActionLink("Edit", "Edit", new { id = item.ID }) |
+                @Html.ActionLink("Details", "Details", new { id = item.ID }) |
+                @Html.ActionLink("Delete", "Delete", new { id = item.ID })
+            </td>
+        </tr>
+    }
+</table>
+
+<br />
+Page @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) of @Model.PageCount
+
+@Html.PagedListPager(Model, page => Url.Action("Index",
+    new
+    {
+        page,
+        sortOrder = ViewBag.CurrentSort,
+        searchString = ViewBag.CurrentFilter,
+        campusFilter = ViewBag.CurrentCampusFilter
+    }))
+<style>
+    .pagination li {
+        margin: 0 8px; /* 简单增加左右间距 */
+    }
+
+    .pagination a {
+        padding: 6px 10px;
+    }
+</style>
